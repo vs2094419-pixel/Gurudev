@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { SVG_LOGO_MAP, type PartnerCompany } from "@/lib/partners-config";
 
-export type PartnerLogoSizeMode = "card" | "strip" | "admin";
+export type PartnerLogoSizeMode = "card" | "strip" | "admin" | "mini";
 
 interface PartnerLogoProps {
   partner: PartnerCompany;
@@ -15,7 +15,6 @@ interface PartnerLogoProps {
 interface AnalyzedLogo {
   src: string;
   ratio: number;
-  blendScreen: boolean;
 }
 
 function getSmartLogoClasses(
@@ -25,6 +24,12 @@ function getSmartLogoClasses(
   // Always use max-w-full + w-auto + h-auto + max-h-* so logos preserve aspect ratio
   // and NEVER overflow their card/container width.
   const r = ratio ?? 2.2;
+
+  if (sizeMode === "mini") {
+    if (r < 1.35) return "max-h-7 max-w-full w-auto h-auto";
+    if (r < 2.75) return "max-h-8 max-w-full w-auto h-auto";
+    return "max-h-5 max-w-full w-auto h-auto";
+  }
 
   if (sizeMode === "strip") {
     if (r < 1.35) return "max-h-10 sm:max-h-11 max-w-[115px] w-auto h-auto";
@@ -44,9 +49,13 @@ function getSmartLogoClasses(
   return "max-h-8 sm:max-h-9 max-w-full w-auto h-auto";
 }
 
-function analyzeAndTrimLogo(
+function clampByte(n: number): number {
+  return n < 0 ? 0 : n > 255 ? 255 : Math.round(n);
+}
+
+function analyzeAndCleanLogo(
   url: string,
-  onDarkBg: boolean
+  targetWhite: boolean
 ): Promise<AnalyzedLogo | null> {
   return new Promise((resolve) => {
     if (typeof window === "undefined") {
@@ -63,7 +72,6 @@ function analyzeAndTrimLogo(
       const fallbackRatio = nw / nh;
 
       try {
-        // Scale down oversized uploads slightly for fast pixel inspection
         const maxDim = 800;
         const scale = Math.min(1, maxDim / Math.max(nw, nh));
         const w = Math.max(1, Math.round(nw * scale));
@@ -74,12 +82,13 @@ function analyzeAndTrimLogo(
         canvas.height = h;
         const ctx = canvas.getContext("2d");
         if (!ctx) {
-          resolve({ src: url, ratio: fallbackRatio, blendScreen: false });
+          resolve({ src: url, ratio: fallbackRatio });
           return;
         }
 
         ctx.drawImage(img, 0, 0, w, h);
-        const { data } = ctx.getImageData(0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const { data } = imgData;
 
         const pixelAt = (x: number, y: number) => {
           const i = (y * w + x) * 4;
@@ -94,12 +103,87 @@ function analyzeAndTrimLogo(
         ];
 
         const isTransparentBg = corners.every(([, , , a]) => a <= 15);
-        const isBlackBg =
-          onDarkBg &&
-          corners.every(([r, g, b, a]) => r <= 24 && g <= 24 && b <= 24 && a >= 235);
 
-        if (!isTransparentBg && !isBlackBg) {
-          resolve({ src: url, ratio: fallbackRatio, blendScreen: false });
+        // Check if all 4 corners share a uniform opaque solid background color
+        // (e.g. black #000000, dark navy #0b1528, indigo #0f1738, white #ffffff, etc.)
+        const opaqueCorners = corners.every(([, , , a]) => a >= 220);
+        let isUniformSolidBg = false;
+        let bgR = 0;
+        let bgG = 0;
+        let bgB = 0;
+
+        if (opaqueCorners) {
+          bgR = (corners[0][0] + corners[1][0] + corners[2][0] + corners[3][0]) / 4;
+          bgG = (corners[0][1] + corners[1][1] + corners[2][1] + corners[3][1]) / 4;
+          bgB = (corners[0][2] + corners[1][2] + corners[2][2] + corners[3][2]) / 4;
+          isUniformSolidBg = corners.every(([r, g, b]) => {
+            const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+            return dist <= 32;
+          });
+        }
+
+        let modified = false;
+
+        if (isUniformSolidBg) {
+          // Strip the uniform solid background to transparent alpha=0 with edge decontamination
+          // so the logo blends cleanly onto ANY section background (#0b1528, #f9b233, #0f1738).
+          const bgIsLight = bgR > 205 && bgG > 205 && bgB > 205;
+          const hardCutoff = 32;
+          const softCutoff = 76;
+
+          let darkGrayCount = 0;
+          let visibleCount = 0;
+
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+            if (a <= 15) continue;
+
+            const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+            if (dist <= hardCutoff) {
+              data[i + 3] = 0;
+              modified = true;
+            } else if (dist < softCutoff) {
+              const factor = (dist - hardCutoff) / (softCutoff - hardCutoff);
+              data[i] = clampByte((r - bgR * (1 - factor)) / factor);
+              data[i + 1] = clampByte((g - bgG * (1 - factor)) / factor);
+              data[i + 2] = clampByte((b - bgB * (1 - factor)) / factor);
+              data[i + 3] = clampByte(a * factor);
+              modified = true;
+            }
+
+            if (data[i + 3] > 60) {
+              visibleCount++;
+              const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+              const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+              if (maxC < 95 && maxC - minC < 28) {
+                darkGrayCount++;
+              }
+            }
+          }
+
+          // If a black/dark monochrome logo was uploaded on a white background,
+          // flip dark grayscale foreground pixels to crisp white so it stays visible on dark/gold sections.
+          if (targetWhite && bgIsLight && visibleCount > 0 && darkGrayCount / visibleCount > 0.65) {
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] <= 15) continue;
+              const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+              const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+              if (maxC < 110 && maxC - minC < 30) {
+                data[i] = 255;
+                data[i + 1] = 255;
+                data[i + 2] = 255;
+              }
+            }
+          }
+
+          if (modified) {
+            ctx.putImageData(imgData, 0, 0);
+          }
+        } else if (!isTransparentBg) {
+          resolve({ src: url, ratio: fallbackRatio });
           return;
         }
 
@@ -112,16 +196,7 @@ function analyzeAndTrimLogo(
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
             const idx = (y * w + x) * 4;
-            const r = data[idx];
-            const g = data[idx + 1];
-            const b = data[idx + 2];
-            const a = data[idx + 3];
-
-            const isContent = isTransparentBg
-              ? a > 15
-              : a > 15 && (r > 28 || g > 28 || b > 28);
-
-            if (isContent) {
+            if (data[idx + 3] > 15) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -131,7 +206,7 @@ function analyzeAndTrimLogo(
         }
 
         if (maxX < minX || maxY < minY) {
-          resolve({ src: url, ratio: fallbackRatio, blendScreen: isBlackBg });
+          resolve({ src: url, ratio: fallbackRatio });
           return;
         }
 
@@ -139,8 +214,8 @@ function analyzeAndTrimLogo(
         const ch = maxY - minY + 1;
         const tightRatio = cw / ch;
 
-        // Crop out excess empty margin if padding exceeds ~4%
-        if (cw < w * 0.96 || ch < h * 0.96) {
+        // Crop out excess empty margin or output cleaned transparent PNG
+        if (modified || cw < w * 0.96 || ch < h * 0.96) {
           const cropCanvas = document.createElement("canvas");
           cropCanvas.width = cw;
           cropCanvas.height = ch;
@@ -150,16 +225,14 @@ function analyzeAndTrimLogo(
             resolve({
               src: cropCanvas.toDataURL("image/png"),
               ratio: tightRatio,
-              blendScreen: isBlackBg,
             });
             return;
           }
         }
 
-        resolve({ src: url, ratio: tightRatio, blendScreen: isBlackBg });
+        resolve({ src: url, ratio: tightRatio });
       } catch {
-        // Fallback when CORS blocks getImageData: still match aspect ratio
-        resolve({ src: url, ratio: fallbackRatio, blendScreen: false });
+        resolve({ src: url, ratio: fallbackRatio });
       }
     };
 
@@ -183,8 +256,8 @@ export function PartnerLogoRenderer({
       return;
     }
 
-    const onDarkBg = color.toLowerCase() === "#ffffff";
-    analyzeAndTrimLogo(partner.logoUrl, onDarkBg).then((res) => {
+    const targetWhite = color.toLowerCase() === "#ffffff";
+    analyzeAndCleanLogo(partner.logoUrl, targetWhite).then((res) => {
       if (active && res) setAnalyzed(res);
     });
 
@@ -206,7 +279,6 @@ export function PartnerLogoRenderer({
   if (partner.logoUrl) {
     const displaySrc = analyzed?.src || partner.logoUrl;
     const opticalClass = getSmartLogoClasses(analyzed?.ratio ?? null, sizeMode);
-    const blendClass = analyzed?.blendScreen ? "mix-blend-screen" : "";
 
     return (
       // eslint-disable-next-line @next/next/no-img-element
@@ -214,19 +286,17 @@ export function PartnerLogoRenderer({
         src={displaySrc}
         alt={partner.name}
         onLoad={(e) => {
-          // Immediate fallback ratio on initial render if canvas isn't ready yet
           if (!analyzed) {
             const el = e.currentTarget;
             if (el.naturalWidth && el.naturalHeight) {
               setAnalyzed({
                 src: partner.logoUrl!,
                 ratio: el.naturalWidth / el.naturalHeight,
-                blendScreen: false,
               });
             }
           }
         }}
-        className={`${opticalClass} object-contain select-none ${blendClass}`}
+        className={`${opticalClass} object-contain select-none`}
       />
     );
   }
@@ -234,7 +304,9 @@ export function PartnerLogoRenderer({
   // Auto-matched bold sans-serif wordmark for custom companies without an uploaded image
   const nameLen = partner.name.trim().length;
   const textSize =
-    nameLen > 14
+    sizeMode === "mini"
+      ? "text-xs"
+      : nameLen > 14
       ? "text-sm sm:text-base"
       : nameLen > 9
       ? "text-base sm:text-lg"
