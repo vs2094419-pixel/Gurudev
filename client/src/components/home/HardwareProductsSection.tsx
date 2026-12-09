@@ -65,11 +65,11 @@ export function HardwareProductsSection() {
                     className="group flex h-24 items-center justify-center rounded-2xl bg-white/5 border border-white/10 px-4 py-3 backdrop-blur-sm transition-all duration-300 hover:bg-white/15 hover:border-white/25 hover:shadow-lg hover:-translate-y-1"
                     title={brand.name}
                   >
-                    <div className="transition-transform duration-300 group-hover:scale-105 flex items-center justify-center">
+                    <div className="w-full h-full transition-transform duration-300 group-hover:scale-105 flex items-center justify-center">
                       <PartnerLogoRenderer
                         partner={brand}
                         color="#ffffff"
-                        className="h-8 sm:h-9 max-h-10 max-w-[110px] w-auto"
+                        className="h-8 sm:h-9 max-h-10 max-w-full w-auto"
                       />
                     </div>
                   </div>

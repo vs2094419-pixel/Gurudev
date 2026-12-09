@@ -22,25 +22,26 @@ function getSmartLogoClasses(
   ratio: number | null,
   sizeMode: PartnerLogoSizeMode
 ): string {
-  // Default before measurement finishes: generous enough not to crush stacked logos
+  // Always use max-w-full + w-auto + h-auto + max-h-* so logos preserve aspect ratio
+  // and NEVER overflow their card/container width.
   const r = ratio ?? 2.2;
 
   if (sizeMode === "strip") {
-    if (r < 1.35) return "h-10 sm:h-11 max-w-[115px] w-auto";
-    if (r < 2.75) return "h-10 sm:h-12 max-w-[150px] w-auto";
-    return "h-7 sm:h-8 max-w-[145px] w-auto";
+    if (r < 1.35) return "max-h-10 sm:max-h-11 max-w-[115px] w-auto h-auto";
+    if (r < 2.75) return "max-h-10 sm:max-h-12 max-w-[140px] w-auto h-auto";
+    return "max-h-7 sm:max-h-8 max-w-[136px] w-auto h-auto";
   }
 
   if (sizeMode === "admin") {
-    if (r < 1.35) return "h-12 sm:h-14 max-w-[140px] w-auto";
-    if (r < 2.75) return "h-14 sm:h-16 max-w-[190px] w-auto";
-    return "h-9 sm:h-11 max-w-[180px] w-auto";
+    if (r < 1.35) return "max-h-12 sm:max-h-14 max-w-full w-auto h-auto";
+    if (r < 2.75) return "max-h-14 sm:max-h-16 max-w-full w-auto h-auto";
+    return "max-h-9 sm:max-h-11 max-w-full w-auto h-auto";
   }
 
   // "card" (Hardware & Networking cards)
-  if (r < 1.35) return "h-11 sm:h-12 max-w-[115px] w-auto";
-  if (r < 2.75) return "h-12 sm:h-14 max-w-[146px] w-auto";
-  return "h-8 sm:h-9 max-w-[138px] w-auto";
+  if (r < 1.35) return "max-h-11 sm:max-h-12 max-w-full w-auto h-auto";
+  if (r < 2.75) return "max-h-12 sm:max-h-13 max-w-full w-auto h-auto";
+  return "max-h-8 sm:max-h-9 max-w-full w-auto h-auto";
 }
 
 function analyzeAndTrimLogo(
@@ -242,7 +243,7 @@ export function PartnerLogoRenderer({
   return (
     <span
       style={{ color }}
-      className={`font-sans ${textSize} font-black tracking-tight text-center px-2 line-clamp-1 select-none`}
+      className={`font-sans ${textSize} font-black tracking-tight text-center max-w-full px-2 line-clamp-1 select-none`}
     >
       {partner.name}
     </span>
