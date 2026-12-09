@@ -44,26 +44,26 @@ const SUPPORT_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="mt-auto bg-[#070d1e] text-slate-300 border-t border-slate-800">
+    <footer className="mt-auto bg-white text-black border-t border-slate-200">
       {/* Brand value badge strip */}
-      <div className="border-b border-slate-800/80 bg-[#0b1528]">
+      <div className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6 text-center sm:text-left">
             <div className="flex items-center justify-center sm:justify-start gap-3">
-              <Award className="h-5 w-5 text-[#f9b233] shrink-0" />
-              <p className="text-xs tracking-wider uppercase text-slate-200 font-semibold">
+              <Award className="h-5 w-5 text-[#0b256b] shrink-0" />
+              <p className="text-xs tracking-wider uppercase text-black font-semibold">
                 Established in 1998 • 25+ Years of Trust
               </p>
             </div>
             <div className="flex items-center justify-center sm:justify-start gap-3">
-              <Server className="h-5 w-5 text-[#f9b233] shrink-0" />
-              <p className="text-xs tracking-wider uppercase text-slate-200 font-semibold">
+              <Server className="h-5 w-5 text-[#0b256b] shrink-0" />
+              <p className="text-xs tracking-wider uppercase text-black font-semibold">
                 Authorized Hardware &amp; Cabling Partners
               </p>
             </div>
             <div className="flex items-center justify-center sm:justify-start gap-3">
-              <ShieldCheck className="h-5 w-5 text-[#f87171] shrink-0" />
-              <p className="text-xs tracking-wider uppercase text-slate-200 font-semibold">
+              <ShieldCheck className="h-5 w-5 text-[#0b256b] shrink-0" />
+              <p className="text-xs tracking-wider uppercase text-black font-semibold">
                 24/7 Enterprise AMC &amp; Facility Support
               </p>
             </div>
@@ -78,49 +78,49 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <Link
               href="/"
-              className="inline-block focus-visible:outline-2 focus-visible:outline-[#f9b233] rounded"
+              className="inline-block focus-visible:outline-2 focus-visible:outline-[#0b256b] rounded"
               aria-label={`${BRAND.name} — Home`}
             >
-              <BrandLogo variant="light" size="lg" />
+              <BrandLogo variant="dark" size="lg" />
             </Link>
 
-            <p className="text-sm leading-relaxed text-slate-400">
-              <strong className="text-white">GURUDEV INFOTECH</strong> is a dynamic organization run by experienced professionals in the field of IT since 1998. We provide total IT solutions including Hardware, Software, Security Devices, Consumables and Networking.
+            <p className="text-sm leading-relaxed text-black">
+              <strong className="text-black">GURUDEV INFOTECH</strong> is a dynamic organization run by experienced professionals in the field of IT since 1998. We provide total IT solutions including Hardware, Software, Security Devices, Consumables and Networking.
             </p>
 
-            <div className="pt-2 space-y-2.5 text-xs text-slate-400">
+            <div className="pt-2 space-y-2.5 text-xs text-black">
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-[#f9b233] shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[#0b256b] shrink-0 mt-0.5" />
                 <a
                   href={BRAND.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors leading-relaxed"
+                  className="hover:text-[#0b256b] transition-colors leading-relaxed"
                   title="Open in Google Maps"
                 >
                   {BRAND.address}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#f9b233] shrink-0" />
+                <Phone className="h-4 w-4 text-[#0b256b] shrink-0" />
                 <div className="flex items-center gap-2">
-                  <a href={`tel:${BRAND.phone.replace(/\s+/g, "")}`} className="hover:text-white transition-colors">
+                  <a href={`tel:${BRAND.phone.replace(/\s+/g, "")}`} className="hover:text-[#0b256b] transition-colors">
                     {BRAND.phone}
                   </a>
                   <span>/</span>
-                  <a href={`tel:${BRAND.phoneSecondary.replace(/\s+/g, "")}`} className="hover:text-white transition-colors">
+                  <a href={`tel:${BRAND.phoneSecondary.replace(/\s+/g, "")}`} className="hover:text-[#0b256b] transition-colors">
                     {BRAND.phoneSecondary}
                   </a>
                 </div>
               </div>
               <div className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 text-[#f9b233] shrink-0" />
-                <a href={`mailto:${BRAND.email}`} className="hover:text-white transition-colors">
+                <Mail className="h-4 w-4 text-[#0b256b] shrink-0" />
+                <a href={`mailto:${BRAND.email}`} className="hover:text-[#0b256b] transition-colors">
                   {BRAND.email}
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <Clock className="h-4 w-4 text-[#f9b233] shrink-0" />
+                <Clock className="h-4 w-4 text-[#0b256b] shrink-0" />
                 <span>Monday – Saturday: 9:30 AM – 7:00 PM</span>
               </div>
             </div>
@@ -131,7 +131,7 @@ export function Footer() {
             
             {/* Column 1: Services */}
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#f9b233]">
+              <p className="text-xs uppercase tracking-[0.2em] font-bold text-black">
                 Our Services
               </p>
               <ul className="mt-4 space-y-2.5 text-xs">
@@ -139,7 +139,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="inline-block text-slate-300 hover:text-[#f9b233] transition-colors"
+                      className="inline-block text-black hover:text-[#0b256b] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -150,7 +150,7 @@ export function Footer() {
 
             {/* Column 2: Products & Brands */}
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#f9b233]">
+              <p className="text-xs uppercase tracking-[0.2em] font-bold text-black">
                 Products &amp; Cabling
               </p>
               <ul className="mt-4 space-y-2.5 text-xs">
@@ -158,7 +158,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="inline-block text-slate-300 hover:text-[#f9b233] transition-colors"
+                      className="inline-block text-black hover:text-[#0b256b] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -169,7 +169,7 @@ export function Footer() {
 
             {/* Column 3: Support & AMC */}
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] font-bold text-[#f9b233]">
+              <p className="text-xs uppercase tracking-[0.2em] font-bold text-black">
                 Support &amp; AMC
               </p>
               <ul className="mt-4 space-y-2.5 text-xs">
@@ -177,7 +177,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="inline-block text-slate-300 hover:text-[#f9b233] transition-colors"
+                      className="inline-block text-black hover:text-[#0b256b] transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -191,18 +191,18 @@ export function Footer() {
         </div>
 
         {/* Footer Bottom Strip */}
-        <div className="mt-12 flex flex-col gap-3 border-t border-slate-800 pt-6 sm:flex-row sm:items-center sm:justify-between text-xs text-slate-500">
+        <div className="mt-12 flex flex-col gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between text-xs text-black">
           <p className="tracking-wide">
             © 1998 – {new Date().getFullYear()} {BRAND.name}. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/#about" className="hover:text-slate-300 transition-colors">
+            <Link href="/#about" className="hover:text-[#0b256b] transition-colors">
               About Us
             </Link>
-            <Link href="/#services" className="hover:text-slate-300 transition-colors">
+            <Link href="/#services" className="hover:text-[#0b256b] transition-colors">
               Services
             </Link>
-            <Link href="/contact" className="hover:text-slate-300 transition-colors">
+            <Link href="/contact" className="hover:text-[#0b256b] transition-colors">
               Contact &amp; Support
             </Link>
           </div>

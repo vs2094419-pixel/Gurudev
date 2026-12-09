@@ -280,6 +280,30 @@ export function PartnersManagerView({
         </p>
       </div>
 
+      {/* Sample Logo File & Guidelines Banner */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <div className="text-xs text-slate-700">
+          <span className="font-bold text-slate-900">Logo Format Guide:</span>{" "}
+          Use a <strong>transparent background PNG</strong> with <strong>white (#FFFFFF)</strong> artwork (400×160 px) so there is no solid background box on dark/gold cards.
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href="/brand/sample-partner-logo.png"
+            download="sample-partner-logo.png"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[#0b256b] hover:text-[#0b256b] transition-colors shadow-2xs"
+          >
+            Download Sample PNG
+          </a>
+          <a
+            href="/brand/sample-partner-logo.svg"
+            download="sample-partner-logo.svg"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:border-[#0b256b] hover:text-[#0b256b] transition-colors shadow-2xs"
+          >
+            Download Sample SVG
+          </a>
+        </div>
+      </div>
+
       {/* Card Grid (like Banners page in screenshot) */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -433,9 +457,29 @@ export function PartnersManagerView({
                 if (url) setFormSvgKey("");
               }}
               aspectRatio="1/1"
-              previewBg="bg-[#0b1528]"
-              hint="Drop or choose company logo file from computer (PNG, SVG, WebP up to 5 MB)."
+              previewBg={cardPreviewBg}
+              hint="Transparent PNG with white (#FFFFFF) logo (400×160 px, up to 5 MB) blends best without a background box."
             />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
+              <span>Need a reference file with transparent background?</span>
+              <div className="flex items-center gap-3 font-semibold text-[#0b256b]">
+                <a
+                  href="/brand/sample-partner-logo.png"
+                  download="sample-partner-logo.png"
+                  className="underline hover:text-[#0b1528]"
+                >
+                  Sample PNG (400×160)
+                </a>
+                <a
+                  href="/brand/sample-partner-logo.svg"
+                  download="sample-partner-logo.svg"
+                  className="underline hover:text-[#0b1528]"
+                >
+                  Sample SVG
+                </a>
+              </div>
+            </div>
 
             <FormField label="Company Name" name="companyName" required>
               <Input
