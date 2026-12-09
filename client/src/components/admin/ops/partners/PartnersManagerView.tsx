@@ -284,7 +284,7 @@ export function PartnersManagerView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
         <div className="text-xs text-slate-700">
           <span className="font-bold text-slate-900">Logo Format Guide:</span>{" "}
-          Use a <strong>transparent background PNG</strong> with <strong>white (#FFFFFF)</strong> artwork (400×160 px) so there is no solid background box on dark/gold cards.
+          Use a <strong>transparent background PNG</strong> with <strong>white (#FFFFFF)</strong> artwork (400×170 px). Uploaded logos automatically trim &amp; scale to match existing brands.
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <a
@@ -340,6 +340,7 @@ export function PartnersManagerView({
                   <PartnerLogoRenderer
                     partner={partner}
                     color="#ffffff"
+                    sizeMode="admin"
                     className="h-9 sm:h-10 max-h-12 max-w-[170px] w-auto drop-shadow-sm"
                   />
                 </div>
@@ -458,18 +459,18 @@ export function PartnersManagerView({
               }}
               aspectRatio="1/1"
               previewBg={cardPreviewBg}
-              hint="Transparent PNG with white (#FFFFFF) logo (400×160 px, up to 5 MB) blends best without a background box."
+              hint="Transparent PNG with white (#FFFFFF) logo (400×170 px, up to 5 MB). Auto-scales to match other brands."
             />
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600">
-              <span>Need a reference file with transparent background?</span>
+              <span>Need a reference file with matching font size?</span>
               <div className="flex items-center gap-3 font-semibold text-[#0b256b]">
                 <a
                   href="/brand/sample-partner-logo.png"
                   download="sample-partner-logo.png"
                   className="underline hover:text-[#0b1528]"
                 >
-                  Sample PNG (400×160)
+                  Sample PNG (400×170)
                 </a>
                 <a
                   href="/brand/sample-partner-logo.svg"

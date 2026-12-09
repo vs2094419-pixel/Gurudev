@@ -1,15 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="160" viewBox="0 0 400 160" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="170" viewBox="0 0 400 170" fill="none">
   <!-- Transparent background (no background rect) -->
-  <!-- Sample geometric tech emblem in pure white (#FFFFFF) -->
-  <g transform="translate(22, 0)">
-    <g fill="#FFFFFF" stroke="#FFFFFF">
-      <rect x="44" y="42" width="76" height="76" rx="18" fill="none" stroke-width="8" />
-      <circle cx="82" cy="80" r="14" fill="#FFFFFF" stroke="none" />
-      <path d="M82 42 V58 M82 102 V118 M44 80 H60 M104 80 H120" stroke-width="7" stroke-linecap="round" />
-    </g>
-    <!-- Sample brand wordmark in pure white (#FFFFFF) -->
-    <text x="142" y="94" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="44" letter-spacing="2">
-      BRAND
-    </text>
+  <!-- Top centered icon mark with transparent cutout -->
+  <g transform="translate(168, 6)">
+    <path
+      fill-rule="evenodd"
+      clip-rule="evenodd"
+      d="M32 4 L60 16 V52 L32 64 L4 52 V16 Z M25 21 V47 L45 34 Z"
+      fill="#FFFFFF"
+    />
   </g>
+  <!-- Large bold wordmark filling full width (matching reference font size) -->
+  <text
+    x="200"
+    y="148"
+    text-anchor="middle"
+    fill="#FFFFFF"
+    font-family="'Arial Rounded MT Bold', 'Segoe UI', Arial, Helvetica, sans-serif"
+    font-weight="900"
+    font-size="72"
+    letter-spacing="-1"
+  >
+    BrandLogo
+  </text>
 </svg>
