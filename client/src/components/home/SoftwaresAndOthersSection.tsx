@@ -64,7 +64,7 @@ export function SoftwaresAndOthersSection() {
               {brands.map((brand) => (
                 <div
                   key={brand.id || brand.name}
-                  className="flex h-16 min-w-[120px] max-w-[160px] items-center justify-center p-2 transition-transform duration-300 hover:scale-105"
+                  className="flex h-20 min-w-[120px] max-w-[160px] items-center justify-center p-2 transition-transform duration-300 hover:scale-105"
                   title={brand.name}
                 >
                   <PartnerLogoRenderer

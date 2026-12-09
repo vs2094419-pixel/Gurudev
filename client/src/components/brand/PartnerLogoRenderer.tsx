@@ -32,20 +32,20 @@ function getSmartLogoClasses(
   }
 
   if (sizeMode === "strip") {
-    if (r < 1.35) return "max-h-10 sm:max-h-11 max-w-[115px] w-auto h-auto";
-    if (r < 2.75) return "max-h-10 sm:max-h-12 max-w-[140px] w-auto h-auto";
+    if (r < 1.35) return "max-h-14 sm:max-h-16 max-w-[125px] w-auto h-auto";
+    if (r < 2.75) return "max-h-13 sm:max-h-15 max-w-[148px] w-auto h-auto";
     return "max-h-7 sm:max-h-8 max-w-[136px] w-auto h-auto";
   }
 
   if (sizeMode === "admin") {
-    if (r < 1.35) return "max-h-12 sm:max-h-14 max-w-full w-auto h-auto";
+    if (r < 1.35) return "max-h-14 sm:max-h-16 max-w-full w-auto h-auto";
     if (r < 2.75) return "max-h-14 sm:max-h-16 max-w-full w-auto h-auto";
     return "max-h-9 sm:max-h-11 max-w-full w-auto h-auto";
   }
 
   // "card" (Hardware & Networking cards)
-  if (r < 1.35) return "max-h-11 sm:max-h-12 max-w-full w-auto h-auto";
-  if (r < 2.75) return "max-h-12 sm:max-h-13 max-w-full w-auto h-auto";
+  if (r < 1.35) return "max-h-14 sm:max-h-16 max-w-full w-auto h-auto";
+  if (r < 2.75) return "max-h-12 sm:max-h-14 max-w-full w-auto h-auto";
   return "max-h-8 sm:max-h-9 max-w-full w-auto h-auto";
 }
 
@@ -128,53 +128,95 @@ function analyzeAndCleanLogo(
           // Strip the uniform solid background to transparent alpha=0 with edge decontamination
           // so the logo blends cleanly onto ANY section background (#0b1528, #f9b233, #0f1738).
           const bgIsLight = bgR > 205 && bgG > 205 && bgB > 205;
-          const hardCutoff = 32;
-          const softCutoff = 76;
+          const bgIsDark = bgR < 45 && bgG < 45 && bgB < 45;
+          const bgMax = Math.max(bgR, bgG, bgB);
 
-          let darkGrayCount = 0;
-          let visibleCount = 0;
-
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            const a = data[i + 3];
-            if (a <= 15) continue;
-
-            const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
-            if (dist <= hardCutoff) {
-              data[i + 3] = 0;
-              modified = true;
-            } else if (dist < softCutoff) {
-              const factor = (dist - hardCutoff) / (softCutoff - hardCutoff);
-              data[i] = clampByte((r - bgR * (1 - factor)) / factor);
-              data[i + 1] = clampByte((g - bgG * (1 - factor)) / factor);
-              data[i + 2] = clampByte((b - bgB * (1 - factor)) / factor);
-              data[i + 3] = clampByte(a * factor);
-              modified = true;
-            }
-
-            if (data[i + 3] > 60) {
-              visibleCount++;
-              const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
-              const minC = Math.min(data[i], data[i + 1], data[i + 2]);
-              if (maxC < 95 && maxC - minC < 28) {
-                darkGrayCount++;
-              }
-            }
-          }
-
-          // If a black/dark monochrome logo was uploaded on a white background,
-          // flip dark grayscale foreground pixels to crisp white so it stays visible on dark/gold sections.
-          if (targetWhite && bgIsLight && visibleCount > 0 && darkGrayCount / visibleCount > 0.65) {
+          if (bgIsDark && targetWhite) {
+            // White/light artwork on dark/black background: extract pure crisp white alpha matte
+            // so thin strokes and circular seals stay bright white instead of muddy gray.
             for (let i = 0; i < data.length; i += 4) {
-              if (data[i + 3] <= 15) continue;
-              const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
-              const minC = Math.min(data[i], data[i + 1], data[i + 2]);
-              if (maxC < 110 && maxC - minC < 30) {
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const a = data[i + 3];
+              if (a <= 15) continue;
+
+              const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+              if (dist <= 16) {
+                data[i + 3] = 0;
+                modified = true;
+                continue;
+              }
+
+              const maxC = Math.max(r, g, b);
+              const minC = Math.min(r, g, b);
+              if (maxC - minC < 32) {
+                const denom = Math.max(1, 225 - bgMax);
+                const t = Math.min(1, Math.max(0, (maxC - bgMax - 6) / denom));
+                const boosted = Math.pow(t, 0.72);
                 data[i] = 255;
                 data[i + 1] = 255;
                 data[i + 2] = 255;
+                data[i + 3] = clampByte(a * boosted);
+                modified = true;
+              } else if (dist < 64) {
+                const factor = (dist - 16) / (64 - 16);
+                data[i] = clampByte((r - bgR * (1 - factor)) / factor);
+                data[i + 1] = clampByte((g - bgG * (1 - factor)) / factor);
+                data[i + 2] = clampByte((b - bgB * (1 - factor)) / factor);
+                data[i + 3] = clampByte(a * factor);
+                modified = true;
+              }
+            }
+          } else {
+            const hardCutoff = 32;
+            const softCutoff = 76;
+
+            let darkGrayCount = 0;
+            let visibleCount = 0;
+
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              const a = data[i + 3];
+              if (a <= 15) continue;
+
+              const dist = Math.hypot(r - bgR, g - bgG, b - bgB);
+              if (dist <= hardCutoff) {
+                data[i + 3] = 0;
+                modified = true;
+              } else if (dist < softCutoff) {
+                const factor = (dist - hardCutoff) / (softCutoff - hardCutoff);
+                data[i] = clampByte((r - bgR * (1 - factor)) / factor);
+                data[i + 1] = clampByte((g - bgG * (1 - factor)) / factor);
+                data[i + 2] = clampByte((b - bgB * (1 - factor)) / factor);
+                data[i + 3] = clampByte(a * factor);
+                modified = true;
+              }
+
+              if (data[i + 3] > 60) {
+                visibleCount++;
+                const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+                const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+                if (maxC < 95 && maxC - minC < 28) {
+                  darkGrayCount++;
+                }
+              }
+            }
+
+            // If a black/dark monochrome logo was uploaded on a white background,
+            // flip dark grayscale foreground pixels to crisp white so it stays visible on dark/gold sections.
+            if (targetWhite && bgIsLight && visibleCount > 0 && darkGrayCount / visibleCount > 0.65) {
+              for (let i = 0; i < data.length; i += 4) {
+                if (data[i + 3] <= 15) continue;
+                const maxC = Math.max(data[i], data[i + 1], data[i + 2]);
+                const minC = Math.min(data[i], data[i + 1], data[i + 2]);
+                if (maxC < 110 && maxC - minC < 30) {
+                  data[i] = 255;
+                  data[i + 1] = 255;
+                  data[i + 2] = 255;
+                }
               }
             }
           }
